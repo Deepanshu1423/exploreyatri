@@ -1,0 +1,154 @@
+.page { background: var(--background); color: var(--text-primary); padding-bottom: 64px; }
+.intro { padding: 28px 0 38px; background: var(--section-soft-bg); border-bottom: 1px solid var(--border); }
+.backLink { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; color: var(--primary); }
+.backLink:hover { color: var(--primary-hover); }
+.introGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 42px; align-items: center; margin-top: 30px; }
+.introCopy { min-width: 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 750; line-height: 1.6; letter-spacing: .17em; text-transform: uppercase; color: var(--primary); }
+.intro h1 { margin: 13px 0 18px; max-width: 760px; font-size: clamp(30px, 3.25vw, 48px); font-weight: 650; line-height: 1.12; letter-spacing: -.04em; text-wrap: balance; }
+.summary { color: var(--text-secondary); font-size: 14px; line-height: 1.85; max-width: 650px; }
+.tripFacts { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 22px; }
+.tripFacts > span { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 650; }
+.tripFacts svg { color: var(--primary); flex-shrink: 0; }
+.transitNote { margin-top: 17px; padding-left: 12px; border-left: 2px solid var(--border-strong); color: var(--text-secondary); font-size: 12px; line-height: 1.8; }
+.heroImage { position: relative; min-height: 340px; aspect-ratio: 1.35; border-radius: 26px; overflow: hidden; background: var(--surface-soft); }
+.coverImage { object-fit: cover; }
+.heroImage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #16120c9c); }
+.imageCaption { position: absolute; z-index: 1; bottom: 27px; left: 27px; right: 24px; color: #fff; display: grid; gap: 4px; }
+.imageCaption span { font-size: 10px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+.imageCaption strong { font-size: 22px; font-weight: 550; letter-spacing: -.025em; }
+.sectionLinks { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 25px 0; border-bottom: 1px solid var(--border); }
+.sectionLinks a { font-size: 12px; font-weight: 700; color: var(--text-secondary); padding: 4px 0; }
+.sectionLinks a:hover { color: var(--primary); }
+.contentGrid { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 42px; align-items: start; padding-top: 36px; }
+.mainContent { min-width: 0; }
+.section { scroll-margin-top: 125px; margin-bottom: 42px; }
+.section h2, .departurePanel h2 { margin: 8px 0 19px; font-size: 27px; line-height: 1.2; font-weight: 650; letter-spacing: -.035em; }
+.sectionDescription { font-size: 13px; line-height: 1.8; color: var(--text-secondary); margin: -6px 0 21px; }
+.priceVariants { display: grid; gap: 18px; }
+.priceVariant { min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.priceVariantHeading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 9px; margin-bottom: 17px; }
+.priceVariantHeading h3 { font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--text-primary); }
+.priceVariantHeading > span { border-radius: 999px; background: var(--primary-soft); color: var(--primary); padding: 5px 9px; font-size: 10px; line-height: 1.5; font-weight: 650; }
+.sharingRates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sharingRate { min-width: 0; border-radius: 12px; padding: 13px 10px; background: var(--background); border: 1px solid var(--border); }
+.sharingRate dt { font-size: 10px; font-weight: 650; color: var(--text-secondary); line-height: 1.6; }
+.sharingRate dd { display: grid; gap: 4px; margin-top: 8px; }
+.sharingRate strong { font-size: clamp(16px, 1.5vw, 20px); font-weight: 700; letter-spacing: -.03em; line-height: 1.35; color: var(--primary); }
+.baseTaxNote { color: var(--text-secondary); font-size: 9px; line-height: 1.6; }
+.taxInclusiveRate { padding-top: 6px; margin-top: 3px; border-top: 1px solid var(--border); color: var(--text-primary); font-size: 9px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+.unquotedRate { color: var(--text-secondary); font-size: 12px; line-height: 1.8; }
+.variantNote { font-size: 11px; line-height: 1.85; color: var(--text-secondary); padding-top: 14px; margin-top: 15px; border-top: 1px solid var(--border); }
+.highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 20px; }
+.highlights li { display: flex; gap: 9px; align-items: flex-start; font-size: 13px; line-height: 1.8; color: var(--text-secondary); }
+.highlights svg { color: var(--primary); flex-shrink: 0; margin-top: 3px; }
+.itinerary { display: grid; gap: 10px; }
+.day { border: 1px solid var(--border); border-radius: 15px; background: var(--surface); overflow: hidden; }
+.day summary { display: flex; align-items: center; gap: 14px; cursor: pointer; list-style: none; padding: 17px; }
+.day summary::-webkit-details-marker { display: none; }
+.dayNumber { color: var(--primary); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; font-weight: 750; padding: 8px 9px; border-radius: 8px; background: var(--primary-soft); flex-shrink: 0; }
+.dayTitle { font-size: 13px; font-weight: 650; line-height: 1.6; }
+.dayChevron { flex-shrink: 0; margin-left: auto; color: var(--text-secondary); transition: transform .15s; }
+.day[open] .dayChevron { transform: rotate(180deg); }
+.day p { color: var(--text-secondary); font-size: 13px; line-height: 1.95; padding: 0 21px 20px 79px; }
+.servicesGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.servicePanel { border: 1px solid var(--border); background: var(--surface); border-radius: 18px; padding: 22px 20px; }
+.servicePanel h3 { display: flex; gap: 9px; align-items: center; font-size: 14px; font-weight: 700; margin-bottom: 18px; }
+.servicePanel h3 svg { color: var(--primary); flex-shrink: 0; }
+.serviceList { display: grid; gap: 12px; }
+.serviceList li { display: flex; gap: 9px; font-size: 12px; line-height: 1.85; color: var(--text-secondary); }
+.serviceList svg { flex-shrink: 0; margin-top: 3px; }
+.includedIcon { color: var(--primary); }
+.excludedIcon { color: var(--text-secondary); opacity: .8; }
+.festiveExtras { margin-top: 20px; padding: 25px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 18px; }
+.festiveExtras h3 { margin-top: 8px; font-size: 20px; font-weight: 650; line-height: 1.35; letter-spacing: -.025em; }
+.festiveExtras > p { font-size: 12px; line-height: 1.85; color: var(--text-secondary); margin: 10px 0 18px; }
+.festiveExtras h4 { font-size: 12px; font-weight: 750; margin: 21px 0 12px; }
+.travelNotes { padding: 25px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+.travelNotes h2 { font-size: 23px; }
+.travelNotes ul { padding-left: 17px; list-style: disc; display: grid; gap: 10px; font-size: 12px; line-height: 1.85; color: var(--text-secondary); }
+.termsLink { font-size: 12px; color: var(--text-secondary); line-height: 1.85; border-top: 1px solid var(--border); padding-top: 17px; margin-top: 20px; }
+.termsLink a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.browseLink { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); font-size: 13px; font-weight: 700; }
+.sidebar { min-width: 0; position: sticky; top: 114px; display: grid; gap: 20px; }
+.departurePanel { scroll-margin-top: 125px; background: var(--surface); padding: 25px; border: 1px solid var(--border); border-radius: 22px; }
+.departurePanel h2 { font-size: 22px; margin-bottom: 12px; }
+.dateNotice { font-size: 11px; color: var(--text-secondary); line-height: 1.9; }
+.departureList { display: grid; gap: 12px; margin-top: 20px; }
+.departure { padding: 16px; border: 1px solid var(--border); background: var(--background); border-radius: 13px; display: grid; gap: 8px; }
+.departureLabel { font-size: 10px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: var(--primary); line-height: 1.8; }
+.departure strong { font-size: 12px; font-weight: 700; line-height: 1.8; }
+.departure p { font-size: 11px; line-height: 1.8; color: var(--text-secondary); }
+.departure a { display: inline-flex; gap: 4px; align-items: center; width: fit-content; font-size: 11px; font-weight: 700; color: var(--primary); line-height: 1.8; }
+.departure a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.priceNote { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 22px; display: grid; gap: 6px; }
+.priceNote > span { font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .1em; color: var(--text-secondary); }
+.priceNote strong { font-size: 24px; font-weight: 650; letter-spacing: -.035em; }
+.priceNote p { font-size: 11px; color: var(--text-secondary); line-height: 1.85; }
+.priceNote .summaryTax { color: var(--text-primary); font-weight: 600; font-size: 10px; }
+.priceNote > a { display: inline-flex; align-items: center; gap: 4px; width: fit-content; font-size: 11px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+.priceNote > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.priceNote .summaryPriceNotice { font-size: 10px; }
+.contactWrap { min-width: 0; }
+.page a:focus-visible, .page summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 4px; }
+
+@media (max-width: 1099px) {
+  .contentGrid { grid-template-columns: minmax(0, 1fr) 310px; gap: 27px; }
+  .introGrid { gap: 27px; }
+  .servicesGrid { grid-template-columns: 1fr; }
+  .heroImage { min-height: 310px; }
+  .departurePanel { padding: 21px; }
+}
+
+@media (max-width: 767px) {
+  .page { padding-bottom: 40px; }
+  .intro { padding: 22px 0 25px; }
+  .backLink { font-size: 11px; }
+  .introGrid { grid-template-columns: 1fr; margin-top: 26px; gap: 25px; }
+  .intro h1 { font-size: 34px; max-width: 620px; }
+  .summary { font-size: 13px; }
+  .tripFacts { gap: 12px 15px; }
+  .tripFacts > span { font-size: 11px; }
+  .heroImage { min-height: 0; max-height: 390px; aspect-ratio: 1.65; border-radius: 19px; }
+  .imageCaption { bottom: 20px; left: 20px; }
+  .imageCaption strong { font-size: 21px; }
+  .sectionLinks { gap: 10px 20px; padding: 18px 0; }
+  .sectionLinks a { font-size: 11px; }
+  .contentGrid { grid-template-columns: 1fr; padding-top: 28px; gap: 30px; }
+  .section { margin-bottom: 32px; }
+  .section h2 { font-size: 25px; }
+  .highlights { gap: 10px 17px; }
+  .highlights li { font-size: 12px; }
+  .day summary { padding: 14px 12px; gap: 10px; }
+  .day p { padding: 0 17px 18px; font-size: 12px; }
+  .dayTitle { font-size: 12px; }
+  .servicesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .servicePanel { padding: 18px 15px; }
+  .servicePanel h3 { font-size: 12px; gap: 6px; }
+  .serviceList li { font-size: 11px; gap: 7px; }
+  .festiveExtras, .travelNotes { padding: 21px; }
+  .sidebar { position: static; }
+  .departurePanel { padding: 23px; }
+  .departureList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 419px) {
+  .intro h1 { font-size: 30px; }
+  .highlights, .servicesGrid, .departureList { grid-template-columns: 1fr; }
+  .heroImage { aspect-ratio: 1.45; }
+}
+
+@media (max-width: 639px) {
+  .priceVariant { padding: 18px; }
+  .priceVariantHeading { margin-bottom: 13px; }
+  .sharingRates { grid-template-columns: 1fr; gap: 9px; }
+  .sharingRate { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: 12px; padding: 13px; }
+  .sharingRate dd { margin-top: 0; }
+  .sharingRate strong { font-size: 20px; }
+  .sharingRate dt { font-size: 11px; }
+  .baseTaxNote, .taxInclusiveRate { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dayChevron { transition: none; }
+}

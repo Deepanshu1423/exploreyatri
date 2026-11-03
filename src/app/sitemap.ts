@@ -5,11 +5,28 @@ import { absoluteUrl } from "@/lib/seo";
 import { getAllPackages } from "@/services/packageService";
 import { getAllDestinations } from "@/services/destinationService";
 import { getAllBlogs } from "@/services/blogService";
+import { festivePackages } from "@/data/festive-packages";
+import { festiveMedia } from "@/data/festive-media";
+
+// Update only when the festive collection's content or imagery changes.
+const festiveLastModified = "2026-11-03";
+const festiveCollectionPath = "/christmas-new-year-tours";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!siteConfig.isIndexable) return [];
   return [
-    ...Object.keys(seoPages).map(path => ({ url: absoluteUrl(path) })),
+    ...Object.keys(seoPages).map(path => ({
+      url: absoluteUrl(path),
+      ...(path === festiveCollectionPath ? {
+        lastModified: festiveLastModified,
+        images: [...new Set([festiveMedia.hero.src, ...festivePackages.map(item => item.image)])].map(absoluteUrl),
+      } : {}),
+    })),
+    ...festivePackages.map(item => ({
+      url: absoluteUrl(`${festiveCollectionPath}/${item.slug}`),
+      lastModified: festiveLastModified,
+      images: [absoluteUrl(item.image)],
+    })),
     ...getAllPackages().map(item => ({ url: absoluteUrl(`/packages/${item.slug}`), lastModified: item.updatedAt, images: [absoluteUrl(item.coverImage)] })),
     ...getAllDestinations().map(item => ({ url: absoluteUrl(`/destinations/${item.slug}`), lastModified: item.updatedAt, images: [absoluteUrl(item.image)] })),
     ...getAllBlogs().map(item => ({ url: absoluteUrl(`/blogs/${item.slug}`), lastModified: item.updatedAt, images: [absoluteUrl(item.featuredImage)] })),

@@ -1,3 +1,5 @@
+import { festiveMedia } from "@/data/festive-media";
+
 export const seoPages = {
   "/privacy": {
     title: "Privacy Policy",
@@ -26,6 +28,15 @@ export const seoPages = {
   "/destinations": {
     title: "India Travel Destinations & Holiday Ideas",
     description: "Discover Kashmir, Manali, Jibhi, Kedarnath, Udaipur and Jaisalmer. Explore destination guides and holiday packages for your next journey with ExploreYatri.",
+  },
+  "/christmas-new-year-tours": {
+    title: "Christmas 2026 & New Year 2027 Tour Packages",
+    description: "Find your Christmas 2026 or New Year 2027 escape in Himachal, Kashmir, Auli, Chopta or Jaisalmer. Explore 13 itineraries and enquire with ExploreYatri.",
+    image: festiveMedia.hero.src,
+    imageAlt: festiveMedia.hero.alt,
+    imageWidth: festiveMedia.hero.width,
+    imageHeight: festiveMedia.hero.height,
+    keywords: ["Christmas 2026 tour packages", "New Year 2027 trips", "Himachal winter tours", "Kashmir winter holidays", "Auli snow trip", "Jaisalmer New Year trip", "ExploreYatri festive tours"],
   },
   "/gallery": {
     title: "Travel Gallery & Traveller Memories",

@@ -12,7 +12,9 @@ type SeoOptions = {
   path: string;
   image?: string;
   imageAlt?: string;
-  keywords?: string[];
+  imageWidth?: number;
+  imageHeight?: number;
+  keywords?: readonly string[];
   article?: {
     publishedTime: string;
     modifiedTime: string;
@@ -34,12 +36,9 @@ export function createMetadata(options: SeoOptions): Metadata {
     alt:
       options.imageAlt ||
       `${siteConfig.name} holiday packages and personalized travel`,
-    ...(!options.image
-      ? {
-          width: 1200,
-          height: 630,
-        }
-      : {}),
+    ...(options.imageWidth && options.imageHeight
+      ? { width: options.imageWidth, height: options.imageHeight }
+      : !options.image ? { width: 1200, height: 630 } : {}),
   };
 
   return {
@@ -54,7 +53,7 @@ export function createMetadata(options: SeoOptions): Metadata {
 
     ...(options.keywords
       ? {
-          keywords: options.keywords,
+          keywords: [...options.keywords],
         }
       : {}),
 

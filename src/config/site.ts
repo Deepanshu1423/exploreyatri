@@ -91,6 +91,11 @@ export const siteConfig = {
     },
 
     {
+      label: "Christmas & New Year Tour",
+      href: "/christmas-new-year-tours",
+    },
+
+    {
       label: "Gallery",
       href: "/gallery",
     },

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import nextEnv from "@next/env";
+import { defaultPriceFixtures, gstTotalFixtures, verifiedRateFixtures } from "./check-festive-pricing.mjs";
 
 nextEnv.loadEnvConfig(process.cwd(), false);
 const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.exploreyatri.com").origin;
@@ -20,6 +21,15 @@ function attributes(tag) {
   return Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(match => [match[1], match[2]]));
 }
 
+function priceText(amount, decimals = false) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: decimals ? 2 : 0,
+    maximumFractionDigits: decimals ? 2 : 0,
+  }).format(amount);
+}
+
 const sitemap = await readFile(path.join(appDirectory, "sitemap.xml.body"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => new URL(match[1]).href);
 assert(sitemapUrls.length > 9, "The production sitemap must include detail pages.");
@@ -29,13 +39,41 @@ assert(sitemapUrls.every(url => new URL(url).origin === origin), "Sitemap host m
 const robots = await readFile(path.join(appDirectory, "robots.txt.body"), "utf8");
 assert(robots.includes("Allow: /"), "Production robots.txt must allow crawling.");
 assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), "Robots must reference the production sitemap.");
+assert(robots.includes(`Host: ${origin}`), "Robots must identify the configured canonical host.");
 assert(!/^Disallow: \/$/m.test(robots), "The public website must not block all crawlers.");
+
+const festivePath = "/christmas-new-year-tours";
+const festiveUrl = `${origin}${festivePath}`;
+const festiveSitemapEntries = [...sitemap.matchAll(/<url>(.*?)<\/url>/gs)]
+  .map(match => match[1])
+  .filter(entry => {
+    const location = entry.match(/<loc>(.*?)<\/loc>/)?.[1];
+    return location === festiveUrl || location?.startsWith(`${festiveUrl}/`);
+  });
+assert.equal(festiveSitemapEntries.length, 14, "Sitemap must include the festive collection and all 13 package pages.");
+const festiveImageUrls = new Set();
+for (const entry of festiveSitemapEntries) {
+  assert(/<lastmod>\d{4}-\d{2}-\d{2}(?:T.*?)?<\/lastmod>/.test(entry), "Festive content must have a stable last-modified date.");
+  const images = [...entry.matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map(match => new URL(match[1]));
+  assert(images.length > 0, "Festive sitemap entries must include images.");
+  for (const image of images) {
+    assert.equal(image.origin, origin, "Festive image URLs must use the canonical origin.");
+    assert(image.pathname.startsWith("/images/festive/"), "Festive pages must use the new festive image collection.");
+    festiveImageUrls.add(image.href);
+  }
+}
+for (const url of festiveImageUrls) {
+  const image = await readFile(path.join("public", decodeURIComponent(new URL(url).pathname)));
+  assert.equal(image.subarray(0, 4).toString(), "RIFF", `Expected an optimized WebP image: ${url}`);
+  assert.equal(image.subarray(8, 12).toString(), "WEBP", `Expected an optimized WebP image: ${url}`);
+}
 
 const titles = new Set();
 const canonicalUrls = new Set();
 for (const file of await htmlFiles(appDirectory)) {
   if (path.basename(file) === "_global-error.html") continue;
   const html = await readFile(file, "utf8");
+  const visibleHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
   const meta = [...html.matchAll(/<meta\b[^>]*>/g)].map(match => attributes(match[0]));
   if (file.includes("_not-found")) {
     assert(meta.some(tag => tag.name === "robots" && tag.content.includes("noindex")), "404 pages must be noindex.");
@@ -69,6 +107,52 @@ for (const file of await htmlFiles(appDirectory)) {
       assert(schema.datePublished && schema.dateModified && schema.author && schema.publisher, `Incomplete article markup: ${file}`);
     }
   }
+
+  const pagePath = new URL(canonical).pathname;
+  if (pagePath === festivePath || pagePath.startsWith(`${festivePath}/`)) {
+    const socialImage = new URL(meta.find(tag => tag.property === "og:image")?.content);
+    assert(socialImage.pathname.startsWith("/images/festive/"), `Festive social preview must use a new image: ${file}`);
+    assert(festiveImageUrls.has(socialImage.href), `Social image missing from festive image sitemap: ${file}`);
+    assert(meta.some(tag => tag.property === "og:image:alt" && tag.content), `Missing festive social image description: ${file}`);
+    assert.equal(meta.find(tag => tag.name === "twitter:image")?.content, socialImage.href, `Twitter and Open Graph images differ: ${file}`);
+    assert(meta.some(tag => tag.name === "viewport" && tag.content.includes("width=device-width")), `Missing responsive viewport: ${file}`);
+    assert(!html.includes("/images/optimized/packages/"), `An old package image remains on a festive page: ${file}`);
+    if (pagePath === festivePath) {
+      assert(title.includes("2026") && title.includes("2027"), "Festive collection title must identify both holiday years.");
+      const collection = scripts.find(schema => schema["@type"] === "CollectionPage");
+      assert.equal(collection?.mainEntity?.itemListElement?.length, 13, "Festive collection markup must list all 13 packages.");
+      assert.equal((html.match(/<article\b/g) || []).length, 13, "All festive cards must render for search engines.");
+      const cards = [...visibleHtml.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]);
+      for (const [slug, amount] of defaultPriceFixtures) {
+        const card = cards.find(content => content.includes(`data-price-summary="${slug}"`));
+        assert(card, `Missing visible price on the ${slug} card.`);
+        const summary = card.match(/data-price-summary="[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+        assert(summary?.includes(priceText(amount)), `Wrong card starting price: ${slug}`);
+        assert(card.includes("Indicative / person") && card.includes("+5% GST"), `Missing card price basis/tax note: ${slug}`);
+      }
+    } else {
+      const trip = scripts.find(schema => schema["@type"] === "TouristTrip");
+      assert(trip?.itinerary?.itemListElement?.length > 0, `Missing day-wise trip markup: ${file}`);
+      assert.equal(trip.image, socialImage.href, `Trip schema and social preview images differ: ${file}`);
+      assert.equal(trip.offers, undefined, `Reference estimates must not be represented as confirmed sale offers: ${file}`);
+      const slug = pagePath.slice(festivePath.length + 1);
+      const fixture = defaultPriceFixtures.find(([packageSlug]) => packageSlug === slug);
+      const summary = visibleHtml.match(/data-price-summary="[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+      assert(summary?.includes(priceText(fixture?.[1])), `Missing visible package starting price: ${file}`);
+      assert(visibleHtml.includes("Indicative prices are per person, excluding 5% GST"), `Missing detail price basis/tax note: ${file}`);
+      const variants = verifiedRateFixtures.filter(([packageSlug]) => packageSlug === slug);
+      assert.equal((visibleHtml.match(/data-price-variant="/g) || []).length, variants.length, `Missing or duplicated price versions: ${file}`);
+      for (const [, id, , , ...rates] of variants) {
+        const panel = visibleHtml.match(new RegExp(`data-price-variant="${id}"[^>]*>([\\s\\S]*?)<\\/dl>`))?.[1];
+        assert(panel, `Missing visible sharing-price panel: ${id}`);
+        for (const amount of rates.filter(value => value !== null)) {
+          assert(panel.includes(priceText(amount)), `Missing source base price in ${id}: ${amount}`);
+          assert(panel.includes(priceText(gstTotalFixtures.get(amount), true)), `Missing exact GST-inclusive price in ${id}: ${amount}`);
+        }
+        assert.equal((panel.match(/On request/g) || []).length, rates.filter(value => value === null).length, `Unquoted sharing prices must remain on request: ${id}`);
+      }
+    }
+  }
 }
 assert.equal(canonicalUrls.size, sitemapUrls.length, "Every sitemap URL must correspond to a rendered public page.");
 
@@ -76,4 +160,4 @@ const image = await readFile(path.join(appDirectory, "share-image.body"));
 assert.equal(image.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", "Social preview must be a real PNG.");
 assert.equal(image.readUInt32BE(16), 1200);
 assert.equal(image.readUInt32BE(20), 630);
-console.log(`SEO checks passed: ${canonicalUrls.size} pages, robots.txt, sitemap, structured data and 1200×630 social image.`);
+console.log(`SEO checks passed: ${canonicalUrls.size} pages, robots.txt, sitemap, 14 festive routes with ${festiveImageUrls.size} new image assets, visible indicative prices/GST, structured data and 1200×630 social image.`);
