@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { Footer } from "@/components/layout/Footer";
+import { BlogContent } from "@/components/blogs/BlogContent";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { siteConfig } from "@/config/site";
 import { absoluteUrl, breadcrumbData, createMetadata, organizationId } from "@/lib/seo";
@@ -135,38 +136,36 @@ export default async function BlogDetailPage({
         {/* FEATURED IMAGE */}
         <section className="bg-[var(--background)]">
           <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
-            <div className="relative aspect-[16/8] overflow-hidden rounded-[28px] border border-[var(--border)] shadow-[0_28px_70px_rgba(82,43,20,0.12)] sm:rounded-[36px]">
-              <Image
-                src={blog.featuredImage}
-                alt={blog.featuredImageAlt}
-                fill
-                priority
-                sizes="(max-width: 1200px) 100vw, 1150px"
-                className="object-cover"
-              />
+            <figure>
+              <div className="relative aspect-[16/8] overflow-hidden rounded-[28px] border border-[var(--border)] shadow-[0_28px_70px_rgba(82,43,20,0.12)] sm:rounded-[36px]">
+                <Image
+                  src={blog.featuredImage}
+                  alt={blog.featuredImageAlt}
+                  fill
+                  preload
+                  sizes="(max-width: 1200px) 100vw, 1150px"
+                  className="object-cover"
+                />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
-            </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+              </div>
+              {blog.imageCredit && (
+                <figcaption className="mt-3 text-xs leading-6 text-[var(--text-secondary)]">
+                  Photo: <a href={blog.imageCredit.sourceUrl} className="underline underline-offset-2">{blog.imageCredit.title}</a>
+                  {" by "}{blog.imageCredit.photographer}{" · "}
+                  <a href={blog.imageCredit.licenseUrl} className="underline underline-offset-2">{blog.imageCredit.license}</a>
+                  {" · "}{blog.imageCredit.modifications}
+                </figcaption>
+              )}
+            </figure>
           </div>
         </section>
 
         {/* ARTICLE */}
         <section className="bg-[var(--background)] py-12 sm:py-16">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_280px] lg:px-8">
-            <article className="max-w-3xl">
-              <div className="text-base leading-8 text-[var(--text-secondary)] sm:text-lg sm:leading-9">
-                {blog.content
-                  .split("\n")
-                  .filter(Boolean)
-                  .map((paragraph, index) => (
-                    <p
-                      key={index}
-                      className="mb-6"
-                    >
-                      {paragraph}
-                    </p>
-                  ))}
-              </div>
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:px-8">
+            <article className="min-w-0 max-w-3xl">
+              <BlogContent content={blog.content} />
             </article>
 
             {/* SIDEBAR */}

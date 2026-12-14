@@ -1,6 +1,8 @@
 import { Blog } from "@/types/blog";
+import { blogGuides } from "@/data/blog-guides";
 
 export const blogs: Blog[] = [
+  ...blogGuides,
   {
     id: "blog-001",
 

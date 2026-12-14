@@ -17,6 +17,14 @@ export interface Blog {
 
   featuredImage: string;
   featuredImageAlt: string;
+  imageCredit?: {
+    title: string;
+    photographer: string;
+    sourceUrl: string;
+    license: string;
+    licenseUrl: string;
+    modifications: string;
+  };
 
   category: string;
   tags: string[];

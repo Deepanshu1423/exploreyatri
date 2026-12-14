@@ -1,0 +1,53 @@
+.content {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.content > :first-child { margin-top: 0; }
+.content p { margin-bottom: 1.5rem; }
+
+.content h2,
+.content h3 {
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.35;
+  scroll-margin-top: 7rem;
+}
+
+.content h2 { margin: 2.75rem 0 1.25rem; font-size: 1.75rem; }
+.content h3 { margin: 2rem 0 1rem; font-size: 1.3rem; }
+.content strong { color: var(--text-primary); font-weight: 600; }
+.content ul,
+.content ol { margin: 0 0 1.75rem; padding-left: 1.5rem; }
+.content ul { list-style: disc; }
+.content ol { list-style: decimal; }
+.content li { padding-left: 0.25rem; margin-bottom: 0.5rem; }
+.content li::marker { color: var(--primary); }
+.content li > p { margin-bottom: 0.5rem; }
+.content a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.content a:hover { color: var(--primary-hover); }
+
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0 2rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.tableScroll:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.content table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.content th,
+.content td { min-width: 10rem; padding: 0.875rem 1rem; text-align: left; vertical-align: top; }
+.content th { color: var(--text-primary); background: var(--primary-soft); font-weight: 600; }
+.content tbody tr { border-top: 1px solid var(--border); }
+.content tbody tr:nth-child(even) { background: var(--surface); }
+
+@media (min-width: 640px) {
+  .content { font-size: 1.125rem; }
+  .content h2 { font-size: 2rem; }
+  .content h3 { font-size: 1.5rem; }
+}
