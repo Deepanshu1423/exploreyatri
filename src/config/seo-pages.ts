@@ -44,7 +44,7 @@ export const seoPages = {
   },
   "/blogs": {
     title: "Travel Blogs, Destination Guides & Holiday Tips",
-    description: "Read ExploreYatri destination guides and practical holiday tips. Explore Kashmir, international trip planning and ideas for your next travel adventure.",
+    description: "Plan your next trip with ExploreYatri's Manali, Kashmir and Chopta-Tungnath travel guides, seasonal advice, trekking itineraries and practical holiday tips.",
   },
   "/about": {
     title: "About Us, Our Founder & Travel Team",

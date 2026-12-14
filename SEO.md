@@ -25,7 +25,13 @@ Development, localhost origins, Vercel preview deployments and deployments with 
 - Each page has its own title, description, canonical URL, Open Graph and Twitter preview. Query-string enquiry links canonicalize to the underlying page.
 - `/share-image` generates a 1200×630 branded PNG. Detail pages use their own package/destination/article image.
 - JSON-LD describes the organization, website, page hierarchy, visible listings, travel packages and published articles. Sample reviews are not presented as ratings in structured data.
-- Unknown or unpublished detail pages return 404 with noindex. The favicon uses the existing ExploreYatri logo.
+- Unknown or unpublished detail pages return 404 with noindex. Favicons use the existing ExploreYatri mountain emblem: `/favicon.ico` (16/32/48px), `/icon-96.png` (96px), and `/apple-touch-icon.png` (180px). Regenerate them with `node scripts/generate-favicons.mjs` when the source logo changes.
+
+## Travel blogs
+
+The three complete guides added on 14 December 2026 are `/blogs/best-time-to-visit-manali`, `/blogs/kashmir-travel-guide` and `/blogs/chopta-tungnath-travel-guide`. They use real destination photographs with visible source and license credits. The three earlier blog URLs remain available.
+
+Published articles are automatically included in `/blogs`, its `CollectionPage` listing and `/sitemap.xml`. Each article has a canonical URL, its own title and description, matching Open Graph/Twitter images and `BlogPosting` metadata. The sitemap uses the article's `updatedAt` value and cover photo; the `/blogs` entry follows the newest published article update. Edit the relevant content date when an article changes instead of using the build time. Draft articles stay out of the published collection and sitemap.
 
 ## Christmas 2026 and New Year 2027 collection
 
@@ -47,7 +53,7 @@ npm run check:seo
 node scripts/check-festive-pricing.mjs
 ```
 
-Run the build while the dev server is stopped to avoid concurrent writes to Next.js build files. The SEO checker validates unique titles/canonicals, sitemap coverage, robots directives, social tags, one main heading per page, parseable JSON-LD and the generated social image. It also checks all 14 festive routes, their new WebP files, image sitemap coverage, mobile viewport metadata, visible prices and day-wise trip markup. The pricing checker compares the 19 source rate versions and exact tax totals against independent fixtures, including seasonal, departure-origin and package-tier selection. Use a public production build; the SEO checker deliberately rejects noindex/staging output.
+Run the build while the dev server is stopped to avoid concurrent writes to Next.js build files. The SEO checker validates unique titles/canonicals, sitemap coverage and image files, robots directives, social tags, one main heading per page, parseable JSON-LD and the generated social image. It checks article dates and images against their sitemap/social metadata, the published blog collection and its latest update date, the generated ICO route and sized PNG icons. It also checks all 14 festive routes, their WebP files, image sitemap coverage, mobile viewport metadata, visible prices and day-wise trip markup. The pricing checker compares the 19 source rate versions and exact tax totals against independent fixtures, including seasonal, departure-origin and package-tier selection. Use a public production build; the SEO checker deliberately rejects noindex/staging output.
 
 After deployment, confirm that `/robots.txt` and `/sitemap.xml` load on the live domain. Add the domain to Google Search Console, verify it and submit `/sitemap.xml`. Inspect representative homepage, package, destination and blog URLs. Test structured data using Google's Rich Results Test and validate other schema.org types with Schema Markup Validator.
 

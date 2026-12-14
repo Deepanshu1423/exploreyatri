@@ -61,16 +61,16 @@ const modules = new Map();
 function loadTypeScript(file) {
   const location = path.resolve(file);
   if (modules.has(location)) return modules.get(location);
-  const module = { exports: {} };
-  modules.set(location, module.exports);
+  const loadedModule = { exports: {} };
+  modules.set(location, loadedModule.exports);
   const { outputText } = ts.transpileModule(readFileSync(location, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   });
   const localRequire = specifier => specifier.startsWith("@/")
     ? loadTypeScript(path.join("src", `${specifier.slice(2)}.ts`))
     : require(specifier);
-  new Function("require", "module", "exports", outputText)(localRequire, module, module.exports);
-  return module.exports;
+  new Function("require", "module", "exports", outputText)(localRequire, loadedModule, loadedModule.exports);
+  return loadedModule.exports;
 }
 
 const { festivePricing, festiveGstPercent } = loadTypeScript("src/data/festive-pricing.ts");

@@ -35,6 +35,15 @@ const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => new
 assert(sitemapUrls.length > 9, "The production sitemap must include detail pages.");
 assert.equal(new Set(sitemapUrls).size, sitemapUrls.length, "Sitemap URLs must be unique.");
 assert(sitemapUrls.every(url => new URL(url).origin === origin), "Sitemap host must match the configured domain.");
+const sitemapEntries = new Map([...sitemap.matchAll(/<url>(.*?)<\/url>/gs)]
+  .map(match => [new URL(match[1].match(/<loc>(.*?)<\/loc>/)[1]).href, match[1]]));
+for (const entry of sitemapEntries.values()) {
+  for (const match of entry.matchAll(/<image:loc>(.*?)<\/image:loc>/g)) {
+    const imageUrl = new URL(match[1]);
+    assert.equal(imageUrl.origin, origin, "Sitemap images must use the canonical origin.");
+    await readFile(path.join("public", decodeURIComponent(imageUrl.pathname)));
+  }
+}
 
 const robots = await readFile(path.join(appDirectory, "robots.txt.body"), "utf8");
 assert(robots.includes("Allow: /"), "Production robots.txt must allow crawling.");
@@ -70,6 +79,8 @@ for (const url of festiveImageUrls) {
 
 const titles = new Set();
 const canonicalUrls = new Set();
+const blogUrls = new Set();
+const blogModifiedDates = [];
 for (const file of await htmlFiles(appDirectory)) {
   if (path.basename(file) === "_global-error.html") continue;
   const html = await readFile(file, "utf8");
@@ -105,6 +116,15 @@ for (const file of await htmlFiles(appDirectory)) {
     if (schema["@type"] === "BreadcrumbList") assert.equal(schema.itemListElement.at(-1).item, canonical, `Breadcrumb differs from canonical: ${file}`);
     if (schema["@type"] === "BlogPosting") {
       assert(schema.datePublished && schema.dateModified && schema.author && schema.publisher, `Incomplete article markup: ${file}`);
+      assert.equal(schema.mainEntityOfPage?.["@id"], canonical, `Article URL differs from canonical: ${file}`);
+      assert.equal(schema.image, meta.find(tag => tag.property === "og:image")?.content, `Article and social images differ: ${file}`);
+      assert.equal(schema.image, meta.find(tag => tag.name === "twitter:image")?.content, `Article and Twitter images differ: ${file}`);
+      const entry = sitemapEntries.get(canonical);
+      assert(entry.includes(`<image:loc>${schema.image}</image:loc>`), `Article image missing from sitemap: ${file}`);
+      const sitemapModified = entry.match(/<lastmod>(.*?)<\/lastmod>/)?.[1];
+      assert.equal(new Date(sitemapModified).toISOString(), schema.dateModified, `Article and sitemap update dates differ: ${file}`);
+      blogUrls.add(canonical);
+      blogModifiedDates.push(schema.dateModified);
     }
   }
 
@@ -156,8 +176,32 @@ for (const file of await htmlFiles(appDirectory)) {
 }
 assert.equal(canonicalUrls.size, sitemapUrls.length, "Every sitemap URL must correspond to a rendered public page.");
 
+const blogsHtml = await readFile(path.join(appDirectory, "blogs.html"), "utf8");
+const blogsSchema = [...blogsHtml.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+  .map(match => JSON.parse(match[1])).find(schema => schema["@type"] === "CollectionPage");
+assert.deepEqual(new Set(blogsSchema?.mainEntity?.itemListElement?.map(item => item.url)), blogUrls, "Blog collection must list every published article.");
+if (blogModifiedDates.length) {
+  const listingModified = sitemapEntries.get(`${origin}/blogs`)?.match(/<lastmod>(.*?)<\/lastmod>/)?.[1];
+  assert.equal(new Date(listingModified).toISOString(), [...blogModifiedDates].sort().at(-1), "Blog listing update date must follow the latest article update.");
+}
+
+const homeHtml = await readFile(path.join(appDirectory, "index.html"), "utf8");
+const homeLinks = [...homeHtml.matchAll(/<link\b[^>]*>/g)].map(match => attributes(match[0]));
+assert(homeLinks.some(link => link.rel === "icon" && link.href.startsWith("/favicon.ico")), "Homepage must declare the ICO favicon.");
+for (const [rel, href, size] of [["icon", "/icon-96.png", 96], ["apple-touch-icon", "/apple-touch-icon.png", 180]]) {
+  assert(homeLinks.some(link => link.rel === rel && link.href === href && link.sizes === `${size}x${size}`), `Missing sized icon: ${href}`);
+  const icon = await readFile(path.join("public", href));
+  assert.equal(icon.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `Expected PNG icon: ${href}`);
+  assert.equal(icon.readUInt32BE(16), size);
+  assert.equal(icon.readUInt32BE(20), size);
+}
+const favicon = await readFile(path.join(appDirectory, "favicon.ico.body"));
+assert.equal(favicon.readUInt16LE(0), 0);
+assert.equal(favicon.readUInt16LE(2), 1, "Favicon route must serve an ICO image.");
+assert(favicon.readUInt16LE(4) > 0, "Favicon must contain image frames.");
+
 const image = await readFile(path.join(appDirectory, "share-image.body"));
 assert.equal(image.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", "Social preview must be a real PNG.");
 assert.equal(image.readUInt32BE(16), 1200);
 assert.equal(image.readUInt32BE(20), 630);
-console.log(`SEO checks passed: ${canonicalUrls.size} pages, robots.txt, sitemap, 14 festive routes with ${festiveImageUrls.size} new image assets, visible indicative prices/GST, structured data and 1200×630 social image.`);
+console.log(`SEO checks passed: ${canonicalUrls.size} pages, robots.txt, sitemap images, ${blogUrls.size} blog articles and collection dates, favicons, 14 festive routes with ${festiveImageUrls.size} image assets, visible indicative prices/GST, structured data and 1200×630 social image.`);

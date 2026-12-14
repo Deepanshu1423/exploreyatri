@@ -14,12 +14,21 @@ const festiveCollectionPath = "/christmas-new-year-tours";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!siteConfig.isIndexable) return [];
+  const blogs = getAllBlogs();
+  // Follow actual content updates, so rebuilding alone does not change crawl dates.
+  const latestBlogUpdate = blogs.reduce<string | undefined>((latest, blog) => (
+    !latest || Date.parse(blog.updatedAt) > Date.parse(latest) ? blog.updatedAt : latest
+  ), undefined);
+
   return [
     ...Object.keys(seoPages).map(path => ({
       url: absoluteUrl(path),
       ...(path === festiveCollectionPath ? {
         lastModified: festiveLastModified,
         images: [...new Set([festiveMedia.hero.src, ...festivePackages.map(item => item.image)])].map(absoluteUrl),
+      } : {}),
+      ...(path === "/blogs" && latestBlogUpdate ? {
+        lastModified: latestBlogUpdate,
       } : {}),
     })),
     ...festivePackages.map(item => ({
@@ -29,6 +38,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...getAllPackages().map(item => ({ url: absoluteUrl(`/packages/${item.slug}`), lastModified: item.updatedAt, images: [absoluteUrl(item.coverImage)] })),
     ...getAllDestinations().map(item => ({ url: absoluteUrl(`/destinations/${item.slug}`), lastModified: item.updatedAt, images: [absoluteUrl(item.image)] })),
-    ...getAllBlogs().map(item => ({ url: absoluteUrl(`/blogs/${item.slug}`), lastModified: item.updatedAt, images: [absoluteUrl(item.featuredImage)] })),
+    ...blogs.map(item => ({ url: absoluteUrl(`/blogs/${item.slug}`), lastModified: item.updatedAt, images: [absoluteUrl(item.featuredImage)] })),
   ];
 }

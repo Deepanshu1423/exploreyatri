@@ -55,14 +55,16 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: siteConfig.logo,
+        url: "/icon-96.png",
         type: "image/png",
+        sizes: "96x96",
       },
     ],
     apple: [
       {
-        url: siteConfig.logo,
+        url: "/apple-touch-icon.png",
         type: "image/png",
+        sizes: "180x180",
       },
     ],
   },
